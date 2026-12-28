@@ -1,6 +1,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <windows.h>
 
 #include "database.h"
@@ -41,6 +42,7 @@ int main(void)
 {
     int choice;
     int ch;
+    char input[50];
 
     SetConsoleTitleA("PUP CCIS Student Information System");
 
@@ -63,20 +65,30 @@ int main(void)
 
         displayMenu();
 
-        if (scanf_s("%d", &choice) != 1)
+        if (fgets(input, sizeof(input), stdin) == NULL)
+            break;
+
+        if (strchr(input, '\n') == NULL)
         {
             while ((ch = getchar()) != '\n' && ch != EOF);
 
-            if (ch == EOF)
-                break;
+            printf("\nInput is too long.\n");
+            system("pause");
+            continue;
+        }
 
-            printf("\nInvalid input. Please enter a number.\n");
+        input[strcspn(input, "\n")] = '\0';
+
+        if (strlen(input) != 1 ||
+            input[0] < '0' || input[0] > '8')
+        {
+            printf("\nInvalid choice. Enter a number from 0 to 8.\n");
 
             system("pause");
             continue;
         }
 
-        while ((ch = getchar()) != '\n' && ch != EOF);
+        choice = input[0] - '0';
 
         switch (choice)
         {
@@ -119,9 +131,6 @@ int main(void)
             disconnectDatabase();
 
             return 0;
-
-        default:
-            printf("\nInvalid choice. Please try again.\n");
         }
 
         printf("\n");

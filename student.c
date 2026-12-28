@@ -42,6 +42,122 @@ static void readInput(
     }
 }
 
+
+static int isValidWebmail(const char* email)
+{
+    const char* at = strchr(email, '@');
+
+    if (at == NULL || at == email)
+        return 0;
+
+    if (strchr(at + 1, '@') != NULL)
+        return 0;
+
+    if (strpbrk(email, " \t\r\n") != NULL)
+        return 0;
+
+    return _stricmp(
+        at, "@iskolarngbayan.pup.edu.ph") == 0;
+}
+
+static int isValidContact(const char* number)
+{
+    int i;
+
+    // Contact number is optional.
+    if (strlen(number) == 0)
+        return 1;
+
+    if (strlen(number) != 11)
+        return 0;
+
+    if (number[0] != '0' || number[1] != '9')
+        return 0;
+
+    for (i = 0; i < 11; i++)
+    {
+        if (number[i] < '0' || number[i] > '9')
+            return 0;
+    }
+
+    return 1;
+}
+
+static int isValidAcademicYear(const char* year)
+{
+    int first, second;
+    int i;
+
+    if (strlen(year) != 9 || year[4] != '-')
+        return 0;
+
+    for (i = 0; i < 9; i++)
+    {
+        if (i == 4)
+            continue;
+
+        if (year[i] < '0' || year[i] > '9')
+            return 0;
+    }
+
+    first = atoi(year);
+    second = atoi(year + 5);
+
+    return first >= 1900 && second == first + 1;
+}
+
+static int isValidSemester(const char* semester)
+{
+    return
+        _stricmp(semester, "First Semester") == 0 ||
+        _stricmp(semester, "Second Semester") == 0 ||
+        _stricmp(semester, "Summer") == 0;
+}
+
+static int isValidStatus(const char* status)
+{
+    return
+        _stricmp(status, "Enrolled") == 0 ||
+        _stricmp(status, "Not Enrolled") == 0;
+}
+
+static int validateStudent(const Student* s)
+{
+    if (!isValidWebmail(s->webmail))
+    {
+        printf("\nInvalid PUP webmail.\n");
+        return 0;
+    }
+
+    if (!isValidContact(s->contactNumber))
+    {
+        printf("\nInvalid contact number.\n");
+        return 0;
+    }
+
+    if (!isValidAcademicYear(s->academicYear))
+    {
+        printf("\nInvalid academic year.\n");
+        printf("Example: 2026-2027\n");
+        return 0;
+    }
+
+    if (!isValidSemester(s->semester))
+    {
+        printf("\nInvalid semester.\n");
+        return 0;
+    }
+
+    if (!isValidStatus(s->enrollmentStatus))
+    {
+        printf("\nInvalid enrollment status.\n");
+        return 0;
+    }
+
+    return 1;
+}
+
+
 void addStudent(void)
 {
     Student s = { 0 };
@@ -145,6 +261,9 @@ void addStudent(void)
             return;
         }
     }
+
+    if (!validateStudent(&s))
+        return;
 
     if (insertStudentDB(&s))
     {
@@ -349,6 +468,9 @@ void updateStudent(void)
             return;
         }
     }
+
+    if (!validateStudent(&updated))
+        return;
 
     if (updateStudentDB(&updated))
     {
