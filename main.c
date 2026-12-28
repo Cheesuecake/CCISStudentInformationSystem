@@ -2,9 +2,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <windows.h>
+
 #include "database.h"
 #include "student.h"
 #include "algorithms.h"
+#include "stack.h"
+#include "history.h"
 
 void displayMenu(void)
 {
@@ -16,6 +19,7 @@ void displayMenu(void)
     printf("==================================================\n");
 
     printf("\n[CONNECTED] CCISStudentDB\n");
+    printf("Total Students: %d\n", studentCount);
 
     printf("\n------------------- MAIN MENU --------------------\n");
 
@@ -67,6 +71,7 @@ int main(void)
                 break;
 
             printf("\nInvalid input. Please enter a number.\n");
+
             system("pause");
             continue;
         }
@@ -100,16 +105,19 @@ int main(void)
             break;
 
         case 7:
-            printf("\nStack - Under development\n");
+            undoLastOperation();
             break;
 
         case 8:
-            printf("\nLinked List - Under development\n");
+            displayHistory();
             break;
 
         case 0:
             printf("\nThank you for using the system!\n");
+
+            freeHistory();
             disconnectDatabase();
+
             return 0;
 
         default:
@@ -120,6 +128,8 @@ int main(void)
         system("pause");
     }
 
+    freeHistory();
     disconnectDatabase();
+
     return 0;
 }

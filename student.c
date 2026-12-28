@@ -5,6 +5,8 @@
 #include "student.h"
 #include "database.h"
 #include "algorithms.h"
+#include "stack.h"
+#include "history.h"
 
 Student students[MAX_STUDENTS];
 int studentCount = 0;
@@ -147,6 +149,9 @@ void addStudent(void)
     if (insertStudentDB(&s))
     {
         students[studentCount++] = s;
+
+        pushAction(ACTION_ADD, s);
+        addHistory("ADD", s.studentID);
 
         printf("\nStudent added successfully!\n");
         printf("Record saved to SQL Server.\n");
@@ -347,7 +352,11 @@ void updateStudent(void)
 
     if (updateStudentDB(&updated))
     {
+        pushAction(ACTION_UPDATE, students[index]);
+
         students[index] = updated;
+
+        addHistory("UPDATE", updated.studentID);
 
         printf("\nStudent updated successfully!\n");
         printf("Changes saved to SQL Server.\n");
@@ -390,6 +399,10 @@ void deleteStudent(void)
 
     if (deleteStudentDB(students[index].studentID))
     {
+        pushAction(ACTION_DELETE, students[index]);
+
+        addHistory("DELETE", students[index].studentID);
+
         for (i = index; i < studentCount - 1; i++)
         {
             students[i] = students[i + 1];
