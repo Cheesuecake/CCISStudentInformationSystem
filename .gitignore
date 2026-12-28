@@ -1,0 +1,23 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build files
+Debug/
+Release/
+x64/
+x86/
+*.exe
+*.obj
+*.pdb
+*.ilk
+
+# Database files
+*.mdf
+*.ldf
+*.bak
+
+# Local configuration
+.env
+config.local.h
